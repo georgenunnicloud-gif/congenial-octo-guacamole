@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Course of Empire</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f5f2;
+      --ink: #1a1a18;
+      --mid: #8a8780;
+      --accent: #c9a96e;
+      --white: #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.6rem 3rem;
+      background: var(--bg);
+      border-bottom: 1px solid transparent;
+      transition: border-color .3s;
+    }
+    nav.scrolled { border-color: rgba(26,26,24,.1); }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 300;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: .72rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--mid);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* ── HERO ── */
+    header {
+      padding: 14rem 3rem 6rem;
+      max-width: 900px;
+      animation: fadeUp .9s ease both;
+    }
+
+    header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 300;
+      line-height: 1.08;
+      letter-spacing: -.01em;
+    }
+    header h1 em { font-style: italic; color: var(--accent); }
+
+    header p {
+      margin-top: 1.8rem;
+      font-size: .9rem;
+      letter-spacing: .06em;
+      color: var(--mid);
+      max-width: 380px;
+      line-height: 1.8;
+    }
+
+    .hero-line {
+      width: 3rem; height: 1px;
+      background: var(--accent);
+      margin-top: 2.5rem;
+    }
+
+    /* ── FILTER ── */
+    .filter-bar {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      padding: 0 3rem 3.5rem;
+      animation: fadeUp .9s .15s ease both;
+    }
+
+    .filter-btn {
+      background: none;
+      border: 1px solid rgba(26,26,24,.18);
+      padding: .45rem 1.3rem;
+      font-family: 'Lato', sans-serif;
+      font-size: .68rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--mid);
+      cursor: pointer;
+      transition: all .2s;
+      border-radius: 0;
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--white);
+    }
+
+    /* ── GRID ── */
+    .gallery {
+      columns: 3 280px;
+      column-gap: 1.5rem;
+      padding: 0 3rem 6rem;
+    }
+
+    .artwork {
+      break-inside: avoid;
+      margin-bottom: 1.5rem;
+      position: relative;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .artwork.visible { opacity: 1; transform: translateY(0); }
+
+    .artwork img {
+      width: 100%;
+      display: block;
+      filter: saturate(.92);
+      transition: filter .4s, transform .4s;
+    }
+
+    .artwork:hover img {
+      filter: saturate(1.05);
+      transform: scale(1.012);
+    }
+
+    .artwork-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(26,26,24,.72) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity .35s;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 1.4rem;
+    }
+    .artwork:hover .artwork-overlay { opacity: 1; }
+
+    .artwork-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-weight: 300;
+      color: #fff;
+      letter-spacing: .03em;
+    }
+    .artwork-meta {
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.6);
+      margin-top: .3rem;
+    }
+
+    /* ── LIGHTBOX ── */
+    .lightbox {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(247,245,242,.96);
+      backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+      padding: 2rem;
+    }
+    .lightbox.open { display: flex; animation: fadeIn .3s ease; }
+
+    .lightbox-inner {
+      display: flex; gap: 3.5rem; align-items: center;
+      max-width: 1100px; width: 100%;
+    }
+
+    .lightbox-img-wrap {
+      flex: 1 1 60%;
+      max-height: 80vh;
+      overflow: hidden;
+    }
+    .lightbox-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-info {
+      flex: 0 0 260px;
+    }
+    .lightbox-info .lb-tag {
+      font-size: .65rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .lightbox-info h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 300;
+      line-height: 1.15;
+      margin-top: .6rem;
+    }
+    .lightbox-info .lb-artist {
+      font-size: .78rem;
+      color: var(--mid);
+      letter-spacing: .08em;
+      margin-top: .5rem;
+    }
+    .lightbox-info .lb-desc {
+      font-size: .85rem;
+      line-height: 1.85;
+      color: var(--mid);
+      margin-top: 1.4rem;
+      border-top: 1px solid rgba(26,26,24,.1);
+      padding-top: 1.4rem;
+    }
+
+    .lightbox-close {
+      position: fixed; top: 1.8rem; right: 2.2rem;
+      background: none; border: none;
+      font-size: 1.5rem; color: var(--mid);
+      cursor: pointer; line-height: 1;
+      transition: color .2s;
+    }
+    .lightbox-close:hover { color: var(--ink); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid rgba(26,26,24,.1);
+      padding: 2.2rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    footer span {
+      font-size: .68rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    @media (max-width: 640px) {
+      nav { padding: 1.2rem 1.4rem; }
+      header { padding: 10rem 1.4rem 4rem; }
+      .filter-bar { padding: 0 1.4rem 2.5rem; }
+      .gallery { padding: 0 1.4rem 4rem; columns: 2 140px; column-gap: 1rem; }
+      .artwork { margin-bottom: 1rem; }
+      footer { padding: 1.6rem 1.4rem; flex-direction: column; gap: .6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">The Course of Empire</a>
+  <ul class="nav-links">
+    <li><a href="#works">Works</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</nav>
+
+<header>
+  <h1>The Course of<br><em>Empire</em></h1>
+  <p>Thomas Cole's five-part masterwork, 1833–1836. A meditation on the rise and fall of civilisation — from wilderness to ruin.</p>
+  <div class="hero-line"></div>
+</header>
+
+<div style="padding-bottom:3.5rem"></div>
+
+<main class="gallery" id="gallery"></main>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lb-close">&#x2715;</button>
+  <div class="lightbox-inner">
+    <div class="lightbox-img-wrap"><img id="lb-img" src="" alt=""/></div>
+    <div class="lightbox-info">
+      <div class="lb-tag" id="lb-tag"></div>
+      <h2 id="lb-title"></h2>
+      <div class="lb-artist" id="lb-artist"></div>
+      <div class="lb-desc" id="lb-desc"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>Thomas Cole &mdash; The Course of Empire, 1833–1836</span>
+  <span id="about">Updated 2026</span>
+</footer>
+
+<script>
+  const artworks = [
+    {
+      title: "The Savage State",
+      artist: "Thomas Cole",
+      year: "1834",
+      category: "painting",
+      desc: "The first in the series. A wild, untamed landscape at dawn — hunters move through primeval forest as a storm gathers. Nature reigns supreme, and humanity is but a small, vulnerable presence within it.",
+      src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Cole_Thomas_The_Course_of_Empire_The_Savage_State_1836.jpg/1280px-Cole_Thomas_The_Course_of_Empire_The_Savage_State_1836.jpg"
+    },
+    {
+      title: "The Arcadian or Pastoral State",
+      artist: "Thomas Cole",
+      year: "1834",
+      category: "painting",
+      desc: "Morning calm. A shepherd tends his flock, a boy draws in the earth, an old man contemplates. Society has begun — simple, harmonious, and at peace with the land around it.",
+      src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Cole_Thomas_The_Course_of_Empire_The_Arcadian_or_Pastoral_State_1836.jpg/1280px-Cole_Thomas_The_Course_of_Empire_The_Arcadian_or_Pastoral_State_1836.jpg"
+    },
+    {
+      title: "The Consummation of Empire",
+      artist: "Thomas Cole",
+      year: "1836",
+      category: "painting",
+      desc: "High noon and the height of power. A vast imperial city gleams in marble and gold, thronged with celebration. Cole fills every inch with grandeur — and with the seeds of its own destruction.",
+      src: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Cole_Thomas_The_Consummation_The_Course_of_the_Empire_1836.jpg/1280px-Cole_Thomas_The_Consummation_The_Course_of_the_Empire_1836.jpg"
+    },
+    {
+      title: "Destruction",
+      artist: "Thomas Cole",
+      year: "1836",
+      category: "painting",
+      desc: "The empire falls. Invaders pour through the city as it burns. Columns topple, bodies fill the water, the sky chokes with smoke. A terrible beauty — one of the most dramatic paintings of the 19th century.",
+      src: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Cole_Thomas_The_Course_of_Empire_Destruction_1836.jpg/1280px-Cole_Thomas_The_Course_of_Empire_Destruction_1836.jpg"
+    },
+    {
+      title: "Desolation",
+      artist: "Thomas Cole",
+      year: "1836",
+      category: "painting",
+      desc: "Twilight. Centuries have passed. The ruins are silent, draped in vines, inhabited only by birds. Nature reclaims what civilisation built. The cycle is complete — and will begin again.",
+      src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Cole_Thomas_The_Course_of_Empire_Desolation_1836.jpg/1280px-Cole_Thomas_The_Course_of_Empire_Desolation_1836.jpg"
+    }
+  ];
+
+  const gallery = document.getElementById('gallery');
+  const lightbox = document.getElementById('lightbox');
+  let current = [];
+
+  function renderGallery(items) {
+    gallery.innerHTML = '';
+    items.forEach((art, i) => {
+      const el = document.createElement('div');
+      el.className = 'artwork';
+      el.dataset.index = i;
+      el.innerHTML = `
+        <img src="${art.src}" alt="${art.title}" loading="lazy"/>
+        <div class="artwork-overlay">
+          <div class="artwork-title">${art.title}</div>
+          <div class="artwork-meta">${art.artist} &mdash; ${art.year}</div>
+        </div>`;
+      el.addEventListener('click', () => openLightbox(art));
+      gallery.appendChild(el);
+      // Staggered reveal
+      setTimeout(() => {
+        el.classList.add('visible');
+      }, 60 * i);
+    });
+    current = items;
+  }
+
+  function openLightbox(art) {
+    document.getElementById('lb-img').src = art.src;
+    document.getElementById('lb-img').alt = art.title;
+    document.getElementById('lb-tag').textContent = art.category;
+    document.getElementById('lb-title').textContent = art.title;
+    document.getElementById('lb-artist').textContent = art.artist + ' · ' + art.year;
+    document.getElementById('lb-desc').textContent = art.desc;
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('lb-close').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  // Filters
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      renderGallery(f === 'all' ? artworks : artworks.filter(a => a.category === f));
+    });
+  });
+
+  // Nav shadow on scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  renderGallery(artworks);
+</script>
+</body>
+</html>
